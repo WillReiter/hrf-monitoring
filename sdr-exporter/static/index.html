@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HackRF One — Control Panel</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #0d0f14;
+    --surface:  #161b24;
+    --border:   #2a3040;
+    --accent:   #00d4ff;
+    --accent2:  #00ff88;
+    --warn:     #ffaa00;
+    --danger:   #ff4444;
+    --text:     #c8d0e0;
+    --muted:    #5a6278;
+    --font:     'Courier New', Courier, monospace;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    line-height: 1.5;
+    min-height: 100vh;
+    padding: 16px;
+  }
+
+  h1 {
+    color: var(--accent);
+    font-size: 18px;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px 16px;
+  }
+
+  .card h2 {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+  }
+
+  /* Status grid */
+  .status-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .stat {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 10px;
+  }
+
+  .stat-label {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    color: var(--accent2);
+    font-size: 16px;
+    font-weight: bold;
+  }
+
+  .stat-value.warn  { color: var(--warn); }
+  .stat-value.danger { color: var(--danger); }
+
+  /* Frequency tuning */
+  .freq-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  input[type="number"], input[type="text"] {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    padding: 6px 10px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input[type="number"]:focus, input[type="text"]:focus {
+    border-color: var(--accent);
+  }
+
+  input[type="number"] { width: 130px; }
+
+  select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13px;
+    padding: 6px 8px;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+
+  select:focus { border-color: var(--accent); }
+
+  button {
+    background: var(--border);
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    color: var(--accent);
+    cursor: pointer;
+    font-family: var(--font);
+    font-size: 12px;
+    padding: 6px 14px;
+    transition: background 0.15s, color 0.15s;
+    white-space: nowrap;
+  }
+
+  button:hover {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  button.active {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: var(--bg);
+  }
+
+  button.danger {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  button.danger:hover {
+    background: var(--danger);
+    color: var(--bg);
+  }
+
+  /* Presets */
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .preset-btn {
+    font-size: 11px;
+    padding: 5px 10px;
+    border-color: var(--border);
+    color: var(--text);
+  }
+
+  .preset-btn:hover {
+    border-color: var(--accent);
+    background: rgba(0, 212, 255, 0.12);
+    color: var(--accent);
+  }
+
+  /* Controls */
+  .control-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .control-label {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    min-width: 90px;
+  }
+
+  .control-value {
+    color: var(--accent2);
+    min-width: 40px;
+    font-size: 12px;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: var(--border);
+    border-radius: 2px;
+    height: 4px;
+    outline: none;
+    width: 150px;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+    height: 14px;
+    width: 14px;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    background: var(--accent);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    height: 14px;
+    width: 14px;
+  }
+
+  /* Toggle switch */
+  .toggle-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .toggle {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 20px;
+  }
+
+  .toggle input { opacity: 0; width: 0; height: 0; }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: var(--border);
+    border-radius: 10px;
+    transition: 0.2s;
+  }
+
+  .slider::before {
+    position: absolute;
+    content: "";
+    height: 14px;
+    width: 14px;
+    left: 3px;
+    bottom: 3px;
+    background: var(--muted);
+    border-radius: 50%;
+    transition: 0.2s;
+  }
+
+  .toggle input:checked + .slider { background: var(--accent); }
+  .toggle input:checked + .slider::before {
+    transform: translateX(20px);
+    background: var(--bg);
+  }
+
+  /* Spectrum */
+  .spectrum-wrap {
+    grid-column: 1 / -1;
+  }
+
+  #spectrum-canvas {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    display: block;
+  }
+
+  #spectrum-bars {
+    font-size: 10px;
+    line-height: 1.2;
+    color: var(--accent2);
+    overflow-x: auto;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 8px;
+    white-space: pre;
+    min-height: 120px;
+    font-family: var(--font);
+  }
+
+  /* Log */
+  #log {
+    font-size: 11px;
+    color: var(--muted);
+    min-height: 40px;
+    padding: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    margin-top: 10px;
+    max-height: 80px;
+    overflow-y: auto;
+  }
+
+  #log .ok   { color: var(--accent2); }
+  #log .err  { color: var(--danger); }
+  #log .info { color: var(--accent); }
+
+  /* Indicator dot */
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  .dot.live  { background: var(--accent2); box-shadow: 0 0 6px var(--accent2); }
+  .dot.stale { background: var(--warn); }
+  .dot.dead  { background: var(--danger); }
+
+  .header-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    max-width: 1100px;
+    margin: 0 auto 20px;
+  }
+
+  .live-badge {
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    padding-top: 4px;
+  }
+
+  @media (max-width: 700px) {
+    .grid { grid-template-columns: 1fr; }
+    .spectrum-wrap { grid-column: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header-row">
+  <div>
+    <h1>HackRF One</h1>
+    <div class="subtitle">RF Spectrum Control Panel &mdash; RECEIVE ONLY</div>
+  </div>
+  <div class="live-badge">
+    <span class="dot" id="live-dot"></span>
+    <span id="live-label">connecting...</span>
+  </div>
+</div>
+
+<div class="grid" style="max-width:1100px;margin:0 auto;">
+
+  <!-- STATUS -->
+  <div class="card">
+    <h2>Live Status</h2>
+    <div class="status-grid">
+      <div class="stat">
+        <div class="stat-label">Center Freq</div>
+        <div class="stat-value" id="s-freq">--</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Peak Power</div>
+        <div class="stat-value" id="s-peak">--</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Noise Floor</div>
+        <div class="stat-value" id="s-noise">--</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Peak Freq</div>
+        <div class="stat-value" id="s-pkfreq">--</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TUNE -->
+  <div class="card">
+    <h2>Frequency Control</h2>
+    <div class="freq-row">
+      <input type="number" id="freq-input" placeholder="100" step="any" min="1">
+      <select id="freq-unit">
+        <option value="1">Hz</option>
+        <option value="1000">kHz</option>
+        <option value="1000000" selected>MHz</option>
+        <option value="1000000000">GHz</option>
+      </select>
+      <button onclick="tuneFromInput()">TUNE</button>
+    </div>
+    <div class="presets">
+      <button id="sweep-btn" class="preset-btn" onclick="toggleSweep()" title="Sweep full 1–6000 MHz band" style="border-color:var(--accent2);color:var(--accent2);">Full 0–5 GHz</button>
+      <button class="preset-btn" onclick="tune(88e6)"   title="FM Radio">FM 88</button>
+      <button class="preset-btn" onclick="tune(100e6)"  title="FM Radio">FM 100</button>
+      <button class="preset-btn" onclick="tune(162.4e6)" title="NOAA Weather">NOAA WX</button>
+      <button class="preset-btn" onclick="tune(433.92e6)" title="ISM Band">ISM 433</button>
+      <button class="preset-btn" onclick="tune(435e6)"  title="70cm Amateur">70cm HAM</button>
+      <button class="preset-btn" onclick="tune(915e6)"  title="ISM Band">ISM 915</button>
+      <button class="preset-btn" onclick="tune(1090e6)" title="ADS-B Aircraft">ADS-B</button>
+      <button class="preset-btn" onclick="tune(2400e6)" title="WiFi 2.4GHz">WiFi 2.4G</button>
+      <button class="preset-btn" onclick="tune(5800e6)" title="WiFi 5.8GHz">WiFi 5.8G</button>
+    </div>
+  </div>
+
+  <!-- GAIN CONTROLS -->
+  <div class="card">
+    <h2>Gain &amp; RF Settings</h2>
+
+    <div class="control-row">
+      <span class="control-label">LNA Gain</span>
+      <select id="lna-sel" onchange="setLNA()">
+        <option value="0">0 dB</option>
+        <option value="8">8 dB</option>
+        <option value="16">16 dB</option>
+        <option value="24">24 dB</option>
+        <option value="32" selected>32 dB</option>
+        <option value="40">40 dB</option>
+      </select>
+    </div>
+
+    <div class="control-row">
+      <span class="control-label">VGA Gain</span>
+      <input type="range" id="vga-slider" min="0" max="62" step="2" value="40"
+             oninput="document.getElementById('vga-val').textContent=this.value+' dB'; setVGA()">
+      <span class="control-value" id="vga-val">40 dB</span>
+    </div>
+
+    <div class="control-row">
+      <span class="control-label">Sample Rate</span>
+      <select id="sr-sel" onchange="setSampleRate()">
+        <option value="2000000">2 MHz</option>
+        <option value="5000000">5 MHz</option>
+        <option value="10000000" selected>10 MHz</option>
+        <option value="20000000">20 MHz</option>
+      </select>
+    </div>
+
+    <div class="control-row">
+      <span class="control-label">RF Amp</span>
+      <div class="toggle-wrap">
+        <label class="toggle">
+          <input type="checkbox" id="amp-toggle" onchange="setAmp()">
+          <span class="slider"></span>
+        </label>
+        <span id="amp-label" style="color:var(--muted);font-size:11px;">OFF (safe default)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LINKS -->
+  <div class="card">
+    <h2>Navigation</h2>
+    <div style="margin-bottom:10px;">
+      <a href="/" style="color:var(--accent);text-decoration:none;">
+        &rarr; Grafana Dashboard
+      </a>
+    </div>
+    <div style="margin-bottom:10px;">
+      <a href="/sdr/status" target="_blank" style="color:var(--accent);text-decoration:none;">
+        &rarr; /sdr/status (JSON)
+      </a>
+    </div>
+    <div style="margin-bottom:10px;">
+      <a href="/sdr/spectrum" target="_blank" style="color:var(--accent);text-decoration:none;">
+        &rarr; /sdr/spectrum (JSON)
+      </a>
+    </div>
+    <div id="log"><span class="info">Initializing...</span></div>
+  </div>
+
+  <!-- SPECTRUM DISPLAY -->
+  <div class="card spectrum-wrap">
+    <h2>Live Spectrum &nbsp;<span style="color:var(--muted);font-size:10px;" id="spectrum-meta"></span></h2>
+    <canvas id="spectrum-canvas" height="160"></canvas>
+    <div id="spectrum-bars"></div>
+  </div>
+
+</div>
+
+<script>
+// ── Globals ────────────────────────────────────────────────────────────────
+let lastStatus = null;
+let specData   = [];
+let lastTs     = 0;
+
+// ── Logging ────────────────────────────────────────────────────────────────
+function log(msg, cls) {
+  const el = document.getElementById('log');
+  el.innerHTML = `<span class="${cls||''}">[${new Date().toLocaleTimeString()}] ${msg}</span>`;
+}
+
+// ── Tune helpers ───────────────────────────────────────────────────────────
+function tune(hz) {
+  const freq = Math.round(hz);
+  // Any direct tune exits sweep mode
+  setSweepBtn(false);
+  fetch('/sdr/tune', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ center_freq: freq, sweep_mode: false })
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.error) { log('Tune error: ' + d.error, 'err'); return; }
+    log('Tuned to ' + fmtFreq(freq), 'ok');
+  })
+  .catch(e => log('Tune failed: ' + e, 'err'));
+}
+
+function setSweepBtn(active) {
+  const btn = document.getElementById('sweep-btn');
+  if (!btn) return;
+  btn.textContent  = active ? 'Exit Sweep' : 'Full 0–5 GHz';
+  btn.style.background    = active ? 'var(--accent2)' : '';
+  btn.style.color         = active ? 'var(--bg)'      : 'var(--accent2)';
+}
+
+function toggleSweep() {
+  const btn     = document.getElementById('sweep-btn');
+  const active  = btn.textContent === 'Exit Sweep';
+  const next    = !active;
+  setSweepBtn(next);
+  fetch('/sdr/tune', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sweep_mode: next })
+  })
+  .then(r => r.json())
+  .then(d => { log(next ? 'Sweep mode: 1–6000 MHz' : 'Sweep off', next ? 'ok' : ''); })
+  .catch(e => { setSweepBtn(active); log('Sweep failed: ' + e, 'err'); });
+}
+
+function tuneFromInput() {
+  const val  = parseFloat(document.getElementById('freq-input').value);
+  const unit = parseFloat(document.getElementById('freq-unit').value);
+  if (isNaN(val) || val <= 0) { log('Invalid frequency', 'err'); return; }
+  tune(val * unit);
+}
+
+// Allow Enter key in frequency input
+document.getElementById('freq-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') tuneFromInput();
+});
+
+// ── Gain setters ───────────────────────────────────────────────────────────
+function setLNA() {
+  const g = parseInt(document.getElementById('lna-sel').value);
+  postTune({ lna_gain: g }, 'LNA gain = ' + g + ' dB');
+}
+
+let vgaTimer = null;
+function setVGA() {
+  clearTimeout(vgaTimer);
+  vgaTimer = setTimeout(() => {
+    const g = parseInt(document.getElementById('vga-slider').value);
+    postTune({ vga_gain: g }, 'VGA gain = ' + g + ' dB');
+  }, 300);
+}
+
+function setSampleRate() {
+  const sr = parseInt(document.getElementById('sr-sel').value);
+  postTune({ sample_rate: sr }, 'Sample rate = ' + (sr/1e6) + ' MHz');
+}
+
+function setAmp() {
+  const on = document.getElementById('amp-toggle').checked;
+  document.getElementById('amp-label').textContent = on ? 'ON (use carefully)' : 'OFF (safe default)';
+  document.getElementById('amp-label').style.color = on ? 'var(--warn)' : 'var(--muted)';
+  postTune({ amp_enable: on }, 'RF amp ' + (on ? 'ENABLED' : 'disabled'));
+}
+
+function postTune(payload, label) {
+  fetch('/sdr/tune', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.error) { log('Error: ' + d.error, 'err'); return; }
+    log(label, 'ok');
+  })
+  .catch(e => log('Request failed: ' + e, 'err'));
+}
+
+// ── Status polling ─────────────────────────────────────────────────────────
+function fmtFreq(hz) {
+  if (!hz) return '--';
+  if (hz >= 1e9) return (hz / 1e9).toFixed(4) + ' GHz';
+  if (hz >= 1e6) return (hz / 1e6).toFixed(3) + ' MHz';
+  if (hz >= 1e3) return (hz / 1e3).toFixed(1) + ' kHz';
+  return hz + ' Hz';
+}
+
+function colorPower(dbfs) {
+  if (dbfs >= -10) return 'danger';
+  if (dbfs >= -30) return 'warn';
+  return '';
+}
+
+function updateStatus(data) {
+  lastStatus = data;
+  const cf   = data.center_freq || data.config?.center_freq;
+  const peak = data.peak_power_dbfs;
+  const noise = data.noise_floor_dbfs;
+  const pkf  = data.peak_freq_hz;
+
+  document.getElementById('s-freq').textContent  = cf   != null ? fmtFreq(cf) : '--';
+  document.getElementById('s-pkfreq').textContent = pkf  != null ? fmtFreq(pkf) : '--';
+
+  const peakEl = document.getElementById('s-peak');
+  peakEl.textContent  = peak  != null ? peak.toFixed(1) + ' dBFS' : '--';
+  peakEl.className    = 'stat-value ' + (peak != null ? colorPower(peak) : '');
+
+  document.getElementById('s-noise').textContent = noise != null ? noise.toFixed(1) + ' dBFS' : '--';
+
+  // Sync controls from config if present
+  const cfg = data.config;
+  if (cfg) {
+    // Only update inputs if not focused
+    const lna = document.getElementById('lna-sel');
+    if (document.activeElement !== lna) lna.value = cfg.lna_gain;
+
+    const vga = document.getElementById('vga-slider');
+    if (document.activeElement !== vga) {
+      vga.value = cfg.vga_gain;
+      document.getElementById('vga-val').textContent = cfg.vga_gain + ' dB';
+    }
+
+    const sr = document.getElementById('sr-sel');
+    if (document.activeElement !== sr) sr.value = cfg.sample_rate;
+
+    const amp = document.getElementById('amp-toggle');
+    amp.checked = !!cfg.amp_enable;
+    const ampLabel = document.getElementById('amp-label');
+    ampLabel.textContent = cfg.amp_enable ? 'ON (use carefully)' : 'OFF (safe default)';
+    ampLabel.style.color = cfg.amp_enable ? 'var(--warn)' : 'var(--muted)';
+  }
+
+  // Live indicator
+  const age = Date.now() / 1000 - (data.timestamp || 0);
+  const dot = document.getElementById('live-dot');
+  const lbl = document.getElementById('live-label');
+  if (age < 5) {
+    dot.className = 'dot live';
+    lbl.textContent = 'LIVE';
+    lbl.style.color = 'var(--accent2)';
+  } else if (age < 15) {
+    dot.className = 'dot stale';
+    lbl.textContent = 'STALE (' + Math.round(age) + 's)';
+    lbl.style.color = 'var(--warn)';
+  } else {
+    dot.className = 'dot dead';
+    lbl.textContent = 'NO DATA';
+    lbl.style.color = 'var(--danger)';
+  }
+}
+
+function pollStatus() {
+  fetch('/sdr/status')
+    .then(r => r.json())
+    .then(d => updateStatus(d))
+    .catch(() => {
+      document.getElementById('live-dot').className = 'dot dead';
+      document.getElementById('live-label').textContent = 'OFFLINE';
+    });
+}
+
+// ── Spectrum rendering ─────────────────────────────────────────────────────
+function pollSpectrum() {
+  fetch('/sdr/spectrum')
+    .then(r => r.json())
+    .then(data => {
+      if (!Array.isArray(data) || data.length === 0) return;
+      specData = data;
+      renderCanvas(data);
+      renderBars(data);
+    })
+    .catch(() => {});
+}
+
+function renderCanvas(data) {
+  const canvas = document.getElementById('spectrum-canvas');
+  const W = canvas.parentElement.clientWidth - 32;
+  const H = 160;
+  canvas.width  = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // Background
+  ctx.fillStyle = '#0d0f14';
+  ctx.fillRect(0, 0, W, H);
+
+  if (!data.length) return;
+
+  const powers = data.map(d => d.power_dbfs);
+  const minP   = Math.min(...powers, -120);
+  const maxP   = Math.max(...powers, -20);
+  const range  = maxP - minP || 1;
+
+  // Grid lines
+  ctx.strokeStyle = '#2a3040';
+  ctx.lineWidth   = 1;
+  for (let db = Math.ceil(minP / 10) * 10; db <= maxP; db += 10) {
+    const y = H - ((db - minP) / range) * H;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(W, y);
+    ctx.stroke();
+    ctx.fillStyle = '#5a6278';
+    ctx.font = '9px Courier New';
+    ctx.fillText(db + ' dB', 2, y - 2);
+  }
+
+  // Spectrum fill
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0,   '#ff4444cc');
+  grad.addColorStop(0.3, '#ffaa0088');
+  grad.addColorStop(0.7, '#00d4ff88');
+  grad.addColorStop(1,   '#00ff8820');
+
+  ctx.beginPath();
+  data.forEach((d, i) => {
+    const x = (i / data.length) * W;
+    const y = H - ((d.power_dbfs - minP) / range) * H;
+    if (i === 0) ctx.moveTo(x, y);
+    else          ctx.lineTo(x, y);
+  });
+  ctx.lineTo(W, H);
+  ctx.lineTo(0, H);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Spectrum line
+  ctx.beginPath();
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 1.5;
+  data.forEach((d, i) => {
+    const x = (i / data.length) * W;
+    const y = H - ((d.power_dbfs - minP) / range) * H;
+    if (i === 0) ctx.moveTo(x, y);
+    else          ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Axis labels: start/center/end freq
+  if (data.length > 0) {
+    ctx.fillStyle = '#c8d0e0';
+    ctx.font = '10px Courier New';
+    const fStart = data[0].freq_mhz;
+    const fMid   = data[Math.floor(data.length / 2)].freq_mhz;
+    const fEnd   = data[data.length - 1].freq_mhz;
+    ctx.textAlign = 'left';   ctx.fillText(fStart.toFixed(2) + ' MHz', 4, H - 4);
+    ctx.textAlign = 'center'; ctx.fillText(fMid.toFixed(3) + ' MHz', W / 2, H - 4);
+    ctx.textAlign = 'right';  ctx.fillText(fEnd.toFixed(2) + ' MHz', W - 4, H - 4);
+  }
+
+  // Update meta
+  const meta = document.getElementById('spectrum-meta');
+  if (data.length > 0) {
+    const bw = ((data[data.length-1].freq_hz - data[0].freq_hz) / 1e6).toFixed(1);
+    meta.textContent = data.length + ' bins, ' + bw + ' MHz BW';
+  }
+}
+
+function renderBars(data) {
+  // Downsample to ~80 chars wide for ASCII bar chart
+  const BAR_W = 80;
+  const step  = Math.max(1, Math.floor(data.length / BAR_W));
+  const downsampled = [];
+  for (let i = 0; i < data.length; i += step) {
+    downsampled.push(data[i]);
+  }
+
+  const powers = downsampled.map(d => d.power_dbfs);
+  const minP   = Math.min(...powers);
+  const maxP   = Math.max(...powers);
+  const range  = maxP - minP || 1;
+
+  const BAR_H = 10; // rows
+  const CHARS = ' .:;|!I#@';
+
+  let lines = [];
+  for (let row = BAR_H - 1; row >= 0; row--) {
+    let line = '';
+    const threshold = (row / BAR_H) * range + minP;
+    for (const d of downsampled) {
+      const idx = Math.floor(((d.power_dbfs - minP) / range) * (CHARS.length - 1));
+      line += d.power_dbfs >= threshold ? CHARS[Math.max(0, Math.min(idx, CHARS.length - 1))] : ' ';
+    }
+    const dbLabel = (minP + (row / BAR_H) * range).toFixed(0).padStart(4);
+    lines.push(dbLabel + ' |' + line);
+  }
+
+  // Freq axis
+  const fStart = downsampled[0]?.freq_mhz?.toFixed(1) || '';
+  const fEnd   = downsampled[downsampled.length - 1]?.freq_mhz?.toFixed(1) || '';
+  const fMid   = downsampled[Math.floor(downsampled.length / 2)]?.freq_mhz?.toFixed(1) || '';
+  const axisLen = downsampled.length;
+  let axis = '     +' + '-'.repeat(axisLen);
+  let freqLine = '      ' + fStart;
+  const midPos = Math.floor(axisLen / 2) - fMid.length / 2;
+  freqLine += ' '.repeat(Math.max(0, midPos - fStart.length)) + fMid;
+  freqLine += ' '.repeat(Math.max(0, axisLen - freqLine.length + 6)) + fEnd + ' MHz';
+
+  lines.push(axis);
+  lines.push(freqLine);
+
+  document.getElementById('spectrum-bars').textContent = lines.join('\n');
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+pollStatus();
+pollSpectrum();
+setInterval(pollStatus,   2000);
+setInterval(pollSpectrum, 1000);
+
+log('Control panel ready', 'info');
+</script>
+</body>
+</html>

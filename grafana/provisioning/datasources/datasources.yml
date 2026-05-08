@@ -1,0 +1,25 @@
+apiVersion: 1
+
+datasources:
+  - name: InfluxDB
+    type: influxdb
+    access: proxy
+    uid: influxdb-sdr
+    url: http://influxdb:8086
+    jsonData:
+      version: Flux
+      organization: sdr
+      defaultBucket: sdr
+      tlsSkipVerify: true
+    secureJsonData:
+      token: sdr-super-secret-token
+    isDefault: true
+    editable: true
+
+  - name: SDR-Live
+    type: yesoreyeram-infinity-datasource
+    access: proxy
+    uid: sdr-live
+    editable: true
+    jsonData:
+      global_queries: []

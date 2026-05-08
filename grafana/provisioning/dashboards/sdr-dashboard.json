@@ -1,0 +1,777 @@
+{
+  "__inputs": [],
+  "__requires": [],
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "HackRF One real-time RF spectrum monitor with waterfall display",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": true,
+      "title": "Control Panel",
+      "tooltip": "Open SDR Control Panel",
+      "type": "link",
+      "url": "/control"
+    }
+  ],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "title": "RF Signal Monitor",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb-sdr"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "unit": "hz",
+          "decimals": 3
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 1
+      },
+      "id": 2,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "title": "Center Frequency",
+      "type": "stat",
+      "uid": "stat-cf",
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb-sdr"
+          },
+          "query": "from(bucket: \"sdr\")\n  |> range(start: -30s)\n  |> filter(fn: (r) => r._measurement == \"sdr_summary\" and r._field == \"center_freq_hz\")\n  |> last()",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb-sdr"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": -120
+              },
+              {
+                "color": "#EAB839",
+                "value": -30
+              },
+              {
+                "color": "red",
+                "value": -10
+              }
+            ]
+          },
+          "unit": "dB",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 1
+      },
+      "id": 3,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "title": "Peak Power",
+      "type": "stat",
+      "uid": "stat-pp",
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb-sdr"
+          },
+          "query": "from(bucket: \"sdr\")\n  |> range(start: -30s)\n  |> filter(fn: (r) => r._measurement == \"sdr_summary\" and r._field == \"peak_power_dbfs\")\n  |> last()",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb-sdr"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "blue",
+                "value": -120
+              }
+            ]
+          },
+          "unit": "dB",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 1
+      },
+      "id": 4,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "title": "Noise Floor",
+      "type": "stat",
+      "uid": "stat-nf",
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb-sdr"
+          },
+          "query": "from(bucket: \"sdr\")\n  |> range(start: -30s)\n  |> filter(fn: (r) => r._measurement == \"sdr_summary\" and r._field == \"noise_floor_dbfs\")\n  |> last()",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb-sdr"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "cyan",
+                "value": null
+              }
+            ]
+          },
+          "unit": "hz",
+          "decimals": 3
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 1
+      },
+      "id": 5,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "title": "Peak Frequency",
+      "type": "stat",
+      "uid": "stat-pf",
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb-sdr"
+          },
+          "query": "from(bucket: \"sdr\")\n  |> range(start: -30s)\n  |> filter(fn: (r) => r._measurement == \"sdr_summary\" and r._field == \"peak_freq_hz\")\n  |> last()",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Mixed --"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 16,
+        "y": 1
+      },
+      "id": 6,
+      "options": {
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        },
+        "content": "<div style=\"font-family:monospace;padding:8px;font-size:12px;\">\n<b style=\"color:#00d4ff;\">Quick Tune</b><br><br>\n<button id=\"sweep-btn\" onclick=\"toggleSweep()\" style=\"margin:2px;padding:4px 8px;background:#1a1f2e;border:1px solid #00ff88;color:#00ff88;cursor:pointer;border-radius:3px;\">Full 0\u20135 GHz</button>\n<button onclick=\"tune(88e6)\" style=\"margin:2px;padding:4px 8px;background:#1a1f2e;border:1px solid #2a3040;color:#c8d0e0;cursor:pointer;border-radius:3px;\">FM 88</button>\n<button onclick=\"tune(100e6)\" style=\"margin:2px;padding:4px 8px;background:#1a1f2e;border:1px solid #2a3040;color:#c8d0e0;cursor:pointer;border-radius:3px;\">FM 100</button>\n<button onclick=\"tune(162.4e6)\" style=\"margin:2px;padding:4px 8px;background:#1a1f2e;border:1px solid #2a3040;color:#c8d0e0;cursor:pointer;border-radius:3px;\">NOAA WX</button>\n<button onclick=\"tune(433.92e6)\" style=\"margin:2px;padding:4px 8px;background:#1a1f2e;border:1px solid #2a3040;color:#c8d0e0;cursor:pointer;border-radius:3px;\">ISM 433</button>\n<button onclick=\"tune(915e6)\" style=\"margin:2px;padding:4px 8px;background:#1a1f2e;border:1px solid #2a3040;color:#c8d0e0;cursor:pointer;border-radius:3px;\">ISM 915</button>\n<button onclick=\"tune(1090e6)\" style=\"margin:2px;padding:4px 8px;background:#1a1f2e;border:1px solid #2a3040;color:#c8d0e0;cursor:pointer;border-radius:3px;\">ADS-B</button>\n<button onclick=\"tune(2400e6)\" style=\"margin:2px;padding:4px 8px;background:#1a1f2e;border:1px solid #2a3040;color:#c8d0e0;cursor:pointer;border-radius:3px;\">2.4GHz</button>\n<br><br>\n<b>Custom:</b>\n<input id=\"cf\" type=\"number\" placeholder=\"100\" style=\"width:70px;background:#0d0f14;border:1px solid #2a3040;color:#c8d0e0;padding:3px;font-family:monospace;\"> MHz\n<button onclick=\"tuneCustom()\" style=\"margin:2px;padding:4px 8px;background:#1a1f2e;border:1px solid #00d4ff;color:#00d4ff;cursor:pointer;border-radius:3px;\">Tune</button>\n<br><br>\n<small><a href=\"/control\" target=\"_blank\" style=\"color:#00d4ff;\">Open full control panel &rarr;</a></small>\n</div>\n<script>\nvar _sw=false;\nfunction tune(hz){_sw=false;var b=document.getElementById('sweep-btn');if(b){b.textContent='Full 0\u20135 GHz';b.style.color='#00ff88';b.style.background='#1a1f2e';}fetch('/sdr/tune',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({center_freq:Math.round(hz),sweep_mode:false})});}\nfunction tuneCustom(){var f=parseFloat(document.getElementById('cf').value);if(!isNaN(f))tune(f*1e6);}\nfunction toggleSweep(){_sw=!_sw;var b=document.getElementById('sweep-btn');if(b){b.textContent=_sw?'Exit Sweep':'Full 0\u20135 GHz';b.style.color=_sw?'#0d0f14':'#00ff88';b.style.background=_sw?'#00ff88':'#1a1f2e';}fetch('/sdr/tune',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sweep_mode:_sw})});}\n</script>",
+        "mode": "html"
+      },
+      "title": "Frequency Control",
+      "type": "text",
+      "uid": "text-ctrl"
+    },
+    {
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "sdr-live"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "#00d4ff",
+            "mode": "fixed"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "fillOpacity": 80,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "freq_hz"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "hertz"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Frequency"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "occupancy_pct"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Occupancy (%)"
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Occupancy (%)"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "id": 8,
+      "options": {
+        "xField": "freq_hz",
+        "fillOpacity": 80,
+        "gradientMode": "opacity",
+        "groupWidth": 0.7,
+        "barWidth": 1,
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "orientation": "auto",
+        "stacking": "none",
+        "showValue": "never",
+        "barAlignment": 0,
+        "text": {
+          "titleSize": 0,
+          "valueSize": 0
+        },
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 200
+      },
+      "title": "RF Channel Occupancy \u2014 % Active per Frequency (60 s)",
+      "type": "barchart",
+      "uid": "xy-spectrum",
+      "targets": [
+        {
+          "columns": [
+            {
+              "selector": "freq_hz",
+              "text": "freq_hz",
+              "type": "number"
+            },
+            {
+              "selector": "occupancy_pct",
+              "text": "occupancy_pct",
+              "type": "number"
+            }
+          ],
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "sdr-live"
+          },
+          "filters": [],
+          "format": "table",
+          "global_query_id": "",
+          "parser": "backend",
+          "refId": "A",
+          "root_selector": "",
+          "source": "url",
+          "type": "json",
+          "url": "http://sdr-exporter:5000/sdr/spectrum/occupancy",
+          "url_options": {
+            "data": "",
+            "method": "GET"
+          }
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb-sdr"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "Power (dBFS)",
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "dB"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "peak_power_dbfs"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Peak Power"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "avg_power_dbfs"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "yellow",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Avg Power"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "noise_floor_dbfs"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Noise Floor"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 15
+      },
+      "id": 7,
+      "options": {
+        "legend": {
+          "calcs": [
+            "last",
+            "max",
+            "min"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "title": "Signal Power Over Time",
+      "type": "timeseries",
+      "uid": "ts-power",
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb-sdr"
+          },
+          "query": "from(bucket: \"sdr\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"sdr_summary\" and (r._field == \"peak_power_dbfs\" or r._field == \"avg_power_dbfs\" or r._field == \"noise_floor_dbfs\"))\n  |> aggregateWindow(every: 2s, fn: mean, createEmpty: false)\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influxdb-sdr"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "scaleDistribution": {
+              "type": "linear"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 23
+      },
+      "id": 9,
+      "options": {
+        "calculate": false,
+        "cellGap": 1,
+        "color": {
+          "exponent": 0.5,
+          "fill": "dark-orange",
+          "mode": "scheme",
+          "reverse": false,
+          "scale": "exponential",
+          "scheme": "Spectral",
+          "steps": 64
+        },
+        "exemplars": {
+          "color": "rgba(255,0,255,0.7)"
+        },
+        "filterValues": {
+          "le": 1e-09
+        },
+        "legend": {
+          "show": true
+        },
+        "rowsFrame": {
+          "layout": "auto"
+        },
+        "tooltip": {
+          "mode": "single",
+          "yHistogram": false
+        },
+        "yAxis": {
+          "axisPlacement": "left",
+          "decimals": 2,
+          "reverse": false,
+          "unit": "hz"
+        }
+      },
+      "title": "Spectrum Waterfall",
+      "type": "heatmap",
+      "uid": "heatmap-wf",
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influxdb-sdr"
+          },
+          "query": "from(bucket: \"sdr\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"sdr_bin\"\n      and r._field == \"power_dbfs\"\n      and r.center_freq_hz == \"${center_freq_hz}\")\n  |> aggregateWindow(every: 2s, fn: mean, createEmpty: false)\n  |> group(columns: [\"freq_hz\"])",
+          "refId": "A"
+        }
+      ]
+    }
+  ],
+  "refresh": "2s",
+  "schemaVersion": 39,
+  "tags": [
+    "hackrf",
+    "sdr",
+    "spectrum"
+  ],
+  "templating": {
+    "list": [
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "influxdb-sdr"
+        },
+        "definition": "from(bucket: \"sdr\") |> range(start: -1m) |> filter(fn: (r) => r._measurement == \"sdr_summary\" and r._field == \"center_freq_hz\") |> last() |> map(fn: (r) => ({r with _value: string(v: int(v: r._value))})) |> keep(columns: [\"_value\"])",
+        "hide": 2,
+        "includeAll": false,
+        "label": "center_freq_hz",
+        "multi": false,
+        "name": "center_freq_hz",
+        "options": [],
+        "query": "from(bucket: \"sdr\") |> range(start: -1m) |> filter(fn: (r) => r._measurement == \"sdr_summary\" and r._field == \"center_freq_hz\") |> last() |> map(fn: (r) => ({r with _value: string(v: int(v: r._value))})) |> keep(columns: [\"_value\"])",
+        "refresh": 2,
+        "sort": 0,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-5m",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "HackRF One \u2014 RF Spectrum Monitor",
+  "uid": "hackrf-spectrum-v1",
+  "version": 1,
+  "weekStart": ""
+}

@@ -1,0 +1,86 @@
+version: "3.8"
+
+services:
+  influxdb:
+    image: influxdb:2.7
+    container_name: hrf-influxdb
+    restart: unless-stopped
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_USERNAME=admin
+      - DOCKER_INFLUXDB_INIT_PASSWORD=adminpassword123
+      - DOCKER_INFLUXDB_INIT_ORG=sdr
+      - DOCKER_INFLUXDB_INIT_BUCKET=sdr
+      - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=sdr-super-secret-token
+    volumes:
+      - influxdb-data:/var/lib/influxdb2
+    networks:
+      - sdr-net
+
+  sdr-exporter:
+    build: ./sdr-exporter
+    container_name: hrf-sdr-exporter
+    restart: unless-stopped
+    privileged: true
+    devices:
+      - /dev/bus/usb:/dev/bus/usb
+    depends_on:
+      - influxdb
+    environment:
+      - INFLUXDB_URL=http://influxdb:8086
+      - INFLUXDB_TOKEN=sdr-super-secret-token
+      - INFLUXDB_ORG=sdr
+      - INFLUXDB_BUCKET=sdr
+      - DEFAULT_FREQ=100000000
+      - SAMPLE_RATE=10000000
+      - LNA_GAIN=32
+      - VGA_GAIN=40
+      - AMP_ENABLE=0
+      - FFT_SIZE=1024
+    networks:
+      - sdr-net
+
+  grafana:
+    image: grafana/grafana:10.4.0
+    container_name: hrf-grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      - influxdb
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+      - GF_PANELS_DISABLE_SANITIZE_HTML=true
+      - GF_SECURITY_ALLOW_EMBEDDING=true
+      - GF_INSTALL_PLUGINS=yesoreyeram-infinity-datasource
+      - GF_FEATURE_TOGGLES_ENABLE=publicDashboards
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - grafana-data:/var/lib/grafana
+    networks:
+      - sdr-net
+
+  nginx:
+    image: nginx:alpine
+    container_name: hrf-nginx
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      - grafana
+      - sdr-exporter
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - sdr-net
+
+volumes:
+  influxdb-data:
+  grafana-data:
+
+networks:
+  sdr-net:
+    driver: bridge
